@@ -1,9 +1,9 @@
 {
-    "version":  "3.1.1",
+    "version":  "3.1.2",
     "release_date":  "2026-12-26",
     "download_url":  "https://github.com/thanhtk93-blip/san-bong-huong-duong/releases/latest/download/SanBongHuongDuong.exe",
     "page_url":  "https://github.com/thanhtk93-blip/san-bong-huong-duong/releases/latest",
     "web_url":  "https://thanhtk93-blip.github.io/san-bong-huong-duong/",
-    "changelog":  "- Tự động tạo biểu tượng (icon 🌻 Sân bóng Hướng Dương) ngoài màn hình Desktop khi chạy phần mềm Windows\n- Thêm nút \"🖥️ Tạo icon Desktop\" trong Cài đặt và menu khay hệ thống để tạo lại bất cứ lúc nào\n- Cải thiện tương thích hiển thị trên màn hình iPhone nhỏ",
-    "size_bytes":  296960
+    "changelog":  "- Hiển thị trực tiếp số phiên bản (v3.1.2) ngay trên thanh tiêu đề (bấm vào để kiểm tra cập nhật ngay)\n- Kiểm tra bản mới tức thì qua GitHub Releases API (không bị trễ cache), tự kiểm tra mỗi 2 phút và khi mở lại cửa sổ\n- Tự động tạo biểu tượng 🌻 Sân bóng Hướng Dương ngoài Desktop khi mở phần mềm Windows",
+    "size_bytes":  300032
 }
