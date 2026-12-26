@@ -1,9 +1,9 @@
 {
-    "version":  "3.1.0",
+    "version":  "3.1.1",
     "release_date":  "2026-12-26",
     "download_url":  "https://github.com/thanhtk93-blip/san-bong-huong-duong/releases/latest/download/SanBongHuongDuong.exe",
     "page_url":  "https://github.com/thanhtk93-blip/san-bong-huong-duong/releases/latest",
     "web_url":  "https://thanhtk93-blip.github.io/san-bong-huong-duong/",
-    "changelog":  "- Nâng cấp Pro v3.1: Tạm dừng/Tiếp tục giờ, Đổi sân 1 chạm, Chuông báo hết giờ \u0026 Kèo đội thua bao cả nước\n- Thêm Sổ Công nợ \u0026 Khách quen (ghi nợ, nhắc nợ cũ, thu nợ kèm VietQR \u0026 in phiếu)\n- Thêm Sổ quỹ Thu/Chi \u0026 Chốt ca kiểm két tiền mặt (báo khớp/thừa/thiếu \u0026 in phiếu bàn giao)\n- Thêm Kho hàng giá vốn, nhập kho Thùng/Lốc, báo cáo Lãi ròng \u0026 Hiệu suất sân\n- Tự động thông báo \u0026 cập nhật phiên bản mới (Web + Windows .exe), tự đồng bộ lại khi có mạng",
-    "size_bytes":  294400
+    "changelog":  "- Tự động tạo biểu tượng (icon 🌻 Sân bóng Hướng Dương) ngoài màn hình Desktop khi chạy phần mềm Windows\n- Thêm nút \"🖥️ Tạo icon Desktop\" trong Cài đặt và menu khay hệ thống để tạo lại bất cứ lúc nào\n- Cải thiện tương thích hiển thị trên màn hình iPhone nhỏ",
+    "size_bytes":  296960
 }
