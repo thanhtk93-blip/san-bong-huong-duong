@@ -189,7 +189,7 @@ td{padding:10px;border-bottom:1px solid var(--bd)}
 <body>
 <div class="app">
 <aside>
- <div class="logo"><span>🌻</span><div><b id="brand">Sân bóng Hướng Dương</b><small id="verSub">Pro v3.1.2 · Quản lý sân</small></div></div>
+ <div class="logo"><span>🌻</span><div><b id="brand">Sân bóng Hướng Dương</b><small id="verSub">Pro v3.1.3 · Quản lý sân</small></div></div>
  <div class="nav">
   <a data-p="pos">🏟️ <span>Bán hàng</span></a>
   <a data-p="debt">📒 <span>Khách & Nợ</span><span class="nb" id="navDebt" style="display:none">0</span></a>
@@ -204,7 +204,7 @@ td{padding:10px;border-bottom:1px solid var(--bd)}
 
 <div class="main">
  <div class="top"><h2 id="title">Bán hàng</h2>
-  <button class="btn sec sm" id="btnVer" onclick="checkForUpdate(true)" title="Bấm để kiểm tra cập nhật" style="font-variant-numeric:tabular-nums">v3.1.2</button>
+  <button class="btn sec sm" id="btnVer" onclick="checkForUpdate(true)" title="Bấm để kiểm tra cập nhật" style="font-variant-numeric:tabular-nums">v3.1.3</button>
   <button class="btn sec sm" id="btnSound" onclick="toggleSound()" title="Chuông báo hết giờ">🔔</button>
   <button class="btn blue sm" id="btnUpd" style="display:none" onclick="openUpdateModal()">⬆ Bản mới</button>
   <button class="btn sec sm" id="btnLan" style="display:none" onclick="openLan()">📱 ĐT</button>
@@ -366,7 +366,7 @@ td{padding:10px;border-bottom:1px solid var(--bd)}
   </div>
   <div class="card" style="margin-top:18px"><h3>🗄 Dữ liệu, Phiên bản &amp; Sao lưu</h3>
    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
-    <span class="badge b-free" id="verBadge">Phiên bản v3.1.2</span>
+    <span class="badge b-free" id="verBadge">Phiên bản v3.1.3</span>
     <span class="mut" id="updStatus">Tự động kiểm tra cập nhật từ GitHub</span>
    </div>
    <div id="dataPathInfo" class="mut" style="margin-bottom:10px;display:none"></div>
@@ -530,7 +530,7 @@ td{padding:10px;border-bottom:1px solid var(--bd)}
 window.onerror=(m,u,l)=>{toast('Lỗi: '+m+' (dòng '+l+')',1)};
 const $=id=>document.getElementById(id);
 const L=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
-const APP_VER='3.1.2';
+const APP_VER='3.1.3';
 const GH_RAW_VER='https://raw.githubusercontent.com/thanhtk93-blip/san-bong-huong-duong/main/version.json';
 const GH_REL_API='https://api.github.com/repos/thanhtk93-blip/san-bong-huong-duong/releases/latest';
 const SB_URL='https://eeyzcpfqivszjnijexea.supabase.co';
