@@ -14,14 +14,14 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("Sân bóng Hướng Dương")]
 [assembly: AssemblyProduct("Sân bóng Hướng Dương - Quản lý sân & Bán hàng")]
-[assembly: AssemblyVersion("3.1.2.0")]
-[assembly: AssemblyFileVersion("3.1.2.0")]
+[assembly: AssemblyVersion("3.1.3.0")]
+[assembly: AssemblyFileVersion("3.1.3.0")]
 
 namespace SanBongHuongDuong
 {
     static class Program
     {
-        const string AppVersion = "3.1.2";
+        const string AppVersion = "3.1.3";
         const string VersionJsonUrl = "https://raw.githubusercontent.com/thanhtk93-blip/san-bong-huong-duong/main/version.json";
         const string LatestReleaseApiUrl = "https://api.github.com/repos/thanhtk93-blip/san-bong-huong-duong/releases/latest";
         const string AllowedReleasePrefix = "https://github.com/thanhtk93-blip/san-bong-huong-duong/";
@@ -73,8 +73,21 @@ namespace SanBongHuongDuong
             if (!createdNew)
             {
                 int existingPort = ReadRunningPort();
-                if (!noLaunch) OpenAppWindow(existingPort);
-                return;
+                if (TryStopOlderRunningInstance(existingPort))
+                {
+                    for (int i = 0; i < 24; i++)
+                    {
+                        _mutex = new Mutex(true, "Local\\SanBongHuongDuong_App_v1", out createdNew);
+                        if (createdNew) break;
+                        _mutex.Dispose();
+                        Thread.Sleep(250);
+                    }
+                }
+                if (!createdNew)
+                {
+                    if (!noLaunch) OpenAppWindow(existingPort);
+                    return;
+                }
             }
 
             try
@@ -291,6 +304,29 @@ namespace SanBongHuongDuong
                 string test = Path.Combine(dir, ".write_test_" + Process.GetCurrentProcess().Id);
                 File.WriteAllText(test, "ok");
                 File.Delete(test);
+                return true;
+            }
+            catch { return false; }
+        }
+
+        static bool TryStopOlderRunningInstance(int port)
+        {
+            try
+            {
+                string runningVer = null;
+                using (WebClient wc = new WebClient())
+                {
+                    wc.Encoding = Encoding.UTF8;
+                    string info = wc.DownloadString("http://127.0.0.1:" + port + "/api/info?t=" + DateTime.UtcNow.Ticks);
+                    runningVer = ExtractJsonString(info, "appVersion");
+                }
+                if (!string.IsNullOrEmpty(runningVer) && CompareVersions(AppVersion, runningVer) <= 0)
+                    return false;
+
+                using (WebClient wc = new WebClient())
+                {
+                    wc.UploadString("http://127.0.0.1:" + port + "/api/shutdown", "POST", "");
+                }
                 return true;
             }
             catch { return false; }
