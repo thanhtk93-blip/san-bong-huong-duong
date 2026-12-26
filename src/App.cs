@@ -14,13 +14,16 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("Sân bóng Hướng Dương")]
 [assembly: AssemblyProduct("Sân bóng Hướng Dương - Quản lý sân & Bán hàng")]
-[assembly: AssemblyVersion("2.0.0.0")]
-[assembly: AssemblyFileVersion("2.0.0.0")]
+[assembly: AssemblyVersion("3.1.0.0")]
+[assembly: AssemblyFileVersion("3.1.0.0")]
 
 namespace SanBongHuongDuong
 {
     static class Program
     {
+        const string AppVersion = "3.1.0";
+        const string VersionJsonUrl = "https://raw.githubusercontent.com/thanhtk93-blip/san-bong-huong-duong/main/version.json";
+        const string AllowedReleasePrefix = "https://github.com/thanhtk93-blip/san-bong-huong-duong/";
         static Mutex _mutex;
         static readonly object DataLock = new object();
         static byte[] _htmlBytes;
@@ -41,21 +44,31 @@ namespace SanBongHuongDuong
         [STAThread]
         static void Main(string[] args)
         {
+            try { ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072 | (SecurityProtocolType)12288; } catch { }
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
 
             bool noLaunch = false;
+            bool isUpdated = false;
             int preferredPort = 8888;
             foreach (string a in args)
             {
                 if (a == "--no-launch") noLaunch = true;
+                if (a == "--updated") isUpdated = true;
                 if (a.StartsWith("--port=")) int.TryParse(a.Substring(7), out preferredPort);
             }
 
             _portFile = Path.Combine(Path.GetTempPath(), "sanbong_huongduong.port");
 
-            bool createdNew;
-            _mutex = new Mutex(true, "Local\\SanBongHuongDuong_App_v1", out createdNew);
+            bool createdNew = false;
+            int retries = isUpdated ? 30 : 1;
+            for (int i = 0; i < retries; i++)
+            {
+                _mutex = new Mutex(true, "Local\\SanBongHuongDuong_App_v1", out createdNew);
+                if (createdNew) break;
+                _mutex.Dispose();
+                if (i + 1 < retries) Thread.Sleep(250);
+            }
             if (!createdNew)
             {
                 int existingPort = ReadRunningPort();
@@ -401,7 +414,7 @@ namespace SanBongHuongDuong
                     {
                         List<string> ips = GetLanIPs();
                         StringBuilder sb = new StringBuilder();
-                        sb.Append("{\"mode\":\"app\",\"port\":").Append(_port);
+                        sb.Append("{\"mode\":\"app\",\"appVersion\":\"").Append(AppVersion).Append("\",\"port\":").Append(_port);
                         sb.Append(",\"version\":").Append(Interlocked.Read(ref _version));
                         sb.Append(",\"host\":\"").Append(JsonEsc(Environment.MachineName + ".local")).Append("\"");
                         sb.Append(",\"dataDir\":\"").Append(JsonEsc(_dataDir)).Append("\"");
@@ -470,6 +483,83 @@ namespace SanBongHuongDuong
                             ver = _version;
                         }
                         SendJson(stream, 200, "{\"ok\":true,\"version\":" + ver + "}");
+                    }
+                    else if (method == "GET" && path == "/api/check-update")
+                    {
+                        try
+                        {
+                            using (WebClient wc = new WebClient())
+                            {
+                                wc.Encoding = Encoding.UTF8;
+                                wc.Headers.Add("User-Agent", "SanBongHuongDuong/" + AppVersion);
+                                string vjson = wc.DownloadString(VersionJsonUrl + "?t=" + DateTime.UtcNow.Ticks);
+                                SendJson(stream, 200, vjson);
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            SendJson(stream, 502, "{\"error\":\"" + JsonEsc(ex.Message) + "\"}");
+                        }
+                    }
+                    else if (method == "POST" && path == "/api/update")
+                    {
+                        if (!isLoopback)
+                        {
+                            SendJson(stream, 403, "{\"error\":\"forbidden\"}");
+                            return;
+                        }
+                        try
+                        {
+                            string txt = Encoding.UTF8.GetString(body);
+                            string dlUrl = ExtractJsonString(txt, "download_url");
+                            if (string.IsNullOrEmpty(dlUrl) || !dlUrl.StartsWith(AllowedReleasePrefix, StringComparison.OrdinalIgnoreCase))
+                            {
+                                SendJson(stream, 400, "{\"error\":\"invalid_download_url\"}");
+                                return;
+                            }
+                            string exePath = Application.ExecutablePath;
+                            string newPath = exePath + ".new";
+                            using (WebClient wc = new WebClient())
+                            {
+                                wc.Headers.Add("User-Agent", "SanBongHuongDuong/" + AppVersion);
+                                byte[] bin = wc.DownloadData(dlUrl);
+                                if (bin == null || bin.Length < 50000 || bin[0] != 0x4D || bin[1] != 0x5A)
+                                    throw new Exception("File tải về không hợp lệ.");
+                                File.WriteAllBytes(newPath, bin);
+                            }
+                            string batPath = Path.Combine(Path.GetTempPath(), "sb_upd_" + Process.GetCurrentProcess().Id + ".cmd");
+                            string bat = "@echo off\r\n" +
+                                         "chcp 65001 >nul\r\n" +
+                                         "timeout /t 1 /nobreak >nul\r\n" +
+                                         ":loop\r\n" +
+                                         "move /y \"" + newPath + "\" \"" + exePath + "\" >nul 2>&1\r\n" +
+                                         "if errorlevel 1 (\r\n" +
+                                         "  timeout /t 1 /nobreak >nul\r\n" +
+                                         "  goto loop\r\n" +
+                                         ")\r\n" +
+                                         "start \"\" \"" + exePath + "\" --updated --no-launch\r\n" +
+                                         "del \"%~f0\" >nul 2>&1\r\n";
+                            File.WriteAllText(batPath, bat, new UTF8Encoding(false));
+                            SendJson(stream, 200, "{\"ok\":true}");
+                            ThreadPool.QueueUserWorkItem(_ =>
+                            {
+                                Thread.Sleep(300);
+                                try
+                                {
+                                    ProcessStartInfo psi = new ProcessStartInfo("cmd.exe", "/c \"" + batPath + "\"");
+                                    psi.WindowStyle = ProcessWindowStyle.Hidden;
+                                    psi.CreateNoWindow = true;
+                                    psi.UseShellExecute = false;
+                                    Process.Start(psi);
+                                }
+                                catch { }
+                                ExitApp();
+                            });
+                        }
+                        catch (Exception ex)
+                        {
+                            SendJson(stream, 500, "{\"ok\":false,\"error\":\"" + JsonEsc(ex.Message) + "\"}");
+                        }
                     }
                     else if (method == "POST" && path == "/api/shutdown")
                     {
@@ -572,6 +662,30 @@ namespace SanBongHuongDuong
             stream.Write(hb, 0, hb.Length);
             if (data.Length > 0) stream.Write(data, 0, data.Length);
             stream.Flush();
+        }
+
+        static string ExtractJsonString(string json, string key)
+        {
+            string pat = "\"" + key + "\"";
+            int i = json.IndexOf(pat, StringComparison.Ordinal);
+            if (i < 0) return null;
+            i = json.IndexOf(':', i + pat.Length);
+            if (i < 0) return null;
+            i = json.IndexOf('"', i + 1);
+            if (i < 0) return null;
+            StringBuilder sb = new StringBuilder();
+            for (int j = i + 1; j < json.Length; j++)
+            {
+                char c = json[j];
+                if (c == '\\' && j + 1 < json.Length)
+                {
+                    char nx = json[++j];
+                    sb.Append(nx == '/' ? '/' : nx == '"' ? '"' : nx == '\\' ? '\\' : nx);
+                }
+                else if (c == '"') break;
+                else sb.Append(c);
+            }
+            return sb.ToString();
         }
 
         static string JsonEsc(string s)
