@@ -14,15 +14,16 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("Sân bóng Hướng Dương")]
 [assembly: AssemblyProduct("Sân bóng Hướng Dương - Quản lý sân & Bán hàng")]
-[assembly: AssemblyVersion("3.1.1.0")]
-[assembly: AssemblyFileVersion("3.1.1.0")]
+[assembly: AssemblyVersion("3.1.2.0")]
+[assembly: AssemblyFileVersion("3.1.2.0")]
 
 namespace SanBongHuongDuong
 {
     static class Program
     {
-        const string AppVersion = "3.1.1";
+        const string AppVersion = "3.1.2";
         const string VersionJsonUrl = "https://raw.githubusercontent.com/thanhtk93-blip/san-bong-huong-duong/main/version.json";
+        const string LatestReleaseApiUrl = "https://api.github.com/repos/thanhtk93-blip/san-bong-huong-duong/releases/latest";
         const string AllowedReleasePrefix = "https://github.com/thanhtk93-blip/san-bong-huong-duong/";
         static Mutex _mutex;
         static readonly object DataLock = new object();
@@ -500,13 +501,47 @@ namespace SanBongHuongDuong
                     {
                         try
                         {
-                            using (WebClient wc = new WebClient())
+                            string vjson = null;
+                            string v1 = null;
+                            try
                             {
-                                wc.Encoding = Encoding.UTF8;
-                                wc.Headers.Add("User-Agent", "SanBongHuongDuong/" + AppVersion);
-                                string vjson = wc.DownloadString(VersionJsonUrl + "?t=" + DateTime.UtcNow.Ticks);
-                                SendJson(stream, 200, vjson);
+                                using (WebClient wc = new WebClient())
+                                {
+                                    wc.Encoding = Encoding.UTF8;
+                                    wc.Headers.Add("User-Agent", "SanBongHuongDuong/" + AppVersion);
+                                    vjson = wc.DownloadString(VersionJsonUrl + "?t=" + DateTime.UtcNow.Ticks);
+                                    v1 = ExtractJsonString(vjson, "version");
+                                }
                             }
+                            catch { }
+
+                            try
+                            {
+                                using (WebClient wc = new WebClient())
+                                {
+                                    wc.Encoding = Encoding.UTF8;
+                                    wc.Headers.Add("User-Agent", "SanBongHuongDuong/" + AppVersion);
+                                    string rjson = wc.DownloadString(LatestReleaseApiUrl);
+                                    string tag = ExtractJsonString(rjson, "tag_name");
+                                    if (!string.IsNullOrEmpty(tag))
+                                    {
+                                        string v2 = tag.TrimStart('v', 'V');
+                                        if (string.IsNullOrEmpty(v1) || CompareVersions(v2, v1) > 0)
+                                        {
+                                            string bodyTxt = ExtractJsonString(rjson, "body") ?? "";
+                                            string pub = ExtractJsonString(rjson, "published_at") ?? "";
+                                            if (pub.Length >= 10) pub = pub.Substring(0, 10);
+                                            vjson = "{\"version\":\"" + JsonEsc(v2) + "\",\"release_date\":\"" + JsonEsc(pub) +
+                                                    "\",\"download_url\":\"https://github.com/thanhtk93-blip/san-bong-huong-duong/releases/latest/download/SanBongHuongDuong.exe\"" +
+                                                    ",\"page_url\":\"https://github.com/thanhtk93-blip/san-bong-huong-duong/releases/latest\",\"changelog\":\"" + JsonEsc(bodyTxt) + "\"}";
+                                        }
+                                    }
+                                }
+                            }
+                            catch { }
+
+                            if (string.IsNullOrEmpty(vjson)) throw new Exception("Không kết nối được máy chủ cập nhật.");
+                            SendJson(stream, 200, vjson);
                         }
                         catch (Exception ex)
                         {
@@ -732,6 +767,21 @@ namespace SanBongHuongDuong
                 return File.Exists(lnkPath);
             }
             catch { return false; }
+        }
+
+        static int CompareVersions(string a, string b)
+        {
+            string[] pa = (a ?? "0").Split('.');
+            string[] pb = (b ?? "0").Split('.');
+            int n = Math.Max(pa.Length, pb.Length);
+            for (int i = 0; i < n; i++)
+            {
+                int va = 0, vb = 0;
+                if (i < pa.Length) int.TryParse(pa[i], out va);
+                if (i < pb.Length) int.TryParse(pb[i], out vb);
+                if (va != vb) return va.CompareTo(vb);
+            }
+            return 0;
         }
 
         static string ExtractJsonString(string json, string key)
