@@ -189,7 +189,7 @@ td{padding:10px;border-bottom:1px solid var(--bd)}
 <body>
 <div class="app">
 <aside>
- <div class="logo"><span>🌻</span><div><b id="brand">Sân bóng Hướng Dương</b><small id="verSub">Pro v3.1.1 · Quản lý sân</small></div></div>
+ <div class="logo"><span>🌻</span><div><b id="brand">Sân bóng Hướng Dương</b><small id="verSub">Pro v3.1.2 · Quản lý sân</small></div></div>
  <div class="nav">
   <a data-p="pos">🏟️ <span>Bán hàng</span></a>
   <a data-p="debt">📒 <span>Khách & Nợ</span><span class="nb" id="navDebt" style="display:none">0</span></a>
@@ -204,6 +204,7 @@ td{padding:10px;border-bottom:1px solid var(--bd)}
 
 <div class="main">
  <div class="top"><h2 id="title">Bán hàng</h2>
+  <button class="btn sec sm" id="btnVer" onclick="checkForUpdate(true)" title="Bấm để kiểm tra cập nhật" style="font-variant-numeric:tabular-nums">v3.1.2</button>
   <button class="btn sec sm" id="btnSound" onclick="toggleSound()" title="Chuông báo hết giờ">🔔</button>
   <button class="btn blue sm" id="btnUpd" style="display:none" onclick="openUpdateModal()">⬆ Bản mới</button>
   <button class="btn sec sm" id="btnLan" style="display:none" onclick="openLan()">📱 ĐT</button>
@@ -365,7 +366,7 @@ td{padding:10px;border-bottom:1px solid var(--bd)}
   </div>
   <div class="card" style="margin-top:18px"><h3>🗄 Dữ liệu, Phiên bản &amp; Sao lưu</h3>
    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
-    <span class="badge b-free" id="verBadge">Phiên bản v3.1.1</span>
+    <span class="badge b-free" id="verBadge">Phiên bản v3.1.2</span>
     <span class="mut" id="updStatus">Tự động kiểm tra cập nhật từ GitHub</span>
    </div>
    <div id="dataPathInfo" class="mut" style="margin-bottom:10px;display:none"></div>
@@ -529,8 +530,9 @@ td{padding:10px;border-bottom:1px solid var(--bd)}
 window.onerror=(m,u,l)=>{toast('Lỗi: '+m+' (dòng '+l+')',1)};
 const $=id=>document.getElementById(id);
 const L=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
-const APP_VER='3.1.1';
+const APP_VER='3.1.2';
 const GH_RAW_VER='https://raw.githubusercontent.com/thanhtk93-blip/san-bong-huong-duong/main/version.json';
+const GH_REL_API='https://api.github.com/repos/thanhtk93-blip/san-bong-huong-duong/releases/latest';
 const SB_URL='https://eeyzcpfqivszjnijexea.supabase.co';
 const SB_KEY='sb_publishable_ppLX11I6b3F03T1IrfXnDg_3gwuxZwJ';
 const BANKS=[['970436','Vietcombank'],['970415','VietinBank'],['970418','BIDV'],['970405','Agribank'],['970422','MB Bank'],['970407','Techcombank'],['970416','ACB'],['970432','VPBank'],['970423','TPBank'],['970403','Sacombank'],['970437','HDBank'],['970441','VIB'],['970443','SHB'],['970448','OCB'],['970426','MSB'],['970431','Eximbank'],['970440','SeABank'],['970449','LPBank'],['970428','Nam A Bank'],['970409','Bac A Bank']];
@@ -649,9 +651,22 @@ function cmpVer(a,b){const pa=String(a||'0').split('.').map(x=>parseInt(x)||0),p
 async function checkForUpdate(manual){
  try{
   let info=null;
-  const src=appMode?('/api/check-update?t='+Date.now()):(location.protocol.startsWith('http')?('./version.json?t='+Date.now()):(GH_RAW_VER+'?t='+Date.now()));
-  const r=await fetch(src,{cache:'no-store'});
-  if(r.ok)info=await r.json();
+  if(appMode){
+   const r=await fetch('/api/check-update?t='+Date.now(),{cache:'no-store'});
+   if(r.ok)info=await r.json();
+  }else{
+   const [rv,rr]=await Promise.allSettled([
+    fetch((location.protocol.startsWith('http')?'./version.json':GH_RAW_VER)+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null),
+    fetch(GH_REL_API+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null)
+   ]);
+   if(rv.status=='fulfilled'&&rv.value&&rv.value.version)info=rv.value;
+   if(rr.status=='fulfilled'&&rr.value&&rr.value.tag_name){
+    const rvVer=String(rr.value.tag_name).replace(/^v/i,'');
+    if(!info||cmpVer(rvVer,info.version)>0){
+     info={version:rvVer,release_date:(rr.value.published_at||'').slice(0,10),changelog:rr.value.body||'',page_url:rr.value.html_url,download_url:'https://github.com/thanhtk93-blip/san-bong-huong-duong/releases/latest/download/SanBongHuongDuong.exe'};
+    }
+   }
+  }
   if(!info||!info.version)throw 0;
   const curV=(appMode&&appInfo&&appInfo.appVersion)?appInfo.appVersion:APP_VER;
   if(cmpVer(info.version,curV)>0){
@@ -853,11 +868,14 @@ async function initAppMode(){
  }
  window.addEventListener('online',()=>{if(appMode||cloudMode){if(dirty)pushServer(true);else pullServer(true)}});
  window.addEventListener('beforeunload',()=>{if(dirty&&appMode)pushServer(true)});
- $('verBadge').textContent='Phiên bản v'+((appMode&&appInfo&&appInfo.appVersion)?appInfo.appVersion:APP_VER);
- $('verSub').textContent='Pro v'+((appMode&&appInfo&&appInfo.appVersion)?appInfo.appVersion:APP_VER)+' · Quản lý sân';
+ const vNow=(appMode&&appInfo&&appInfo.appVersion)?appInfo.appVersion:APP_VER;
+ $('verBadge').textContent='Phiên bản v'+vNow;
+ $('verSub').textContent='Pro v'+vNow+' · Quản lý sân';
+ $('btnVer').textContent='v'+vNow;
  applyRole();
- setTimeout(()=>checkForUpdate(false),2500);
- setInterval(()=>checkForUpdate(false),15*60*1000);
+ setTimeout(()=>checkForUpdate(false),1000);
+ setInterval(()=>checkForUpdate(false),2*60*1000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkForUpdate(false)});
 }
 
 /* ---------- Tính giờ, giá & kèo 2 đội ---------- */
