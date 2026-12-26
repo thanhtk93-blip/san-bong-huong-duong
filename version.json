@@ -1,9 +1,9 @@
 {
-    "version":  "3.1.2",
+    "version":  "3.1.3",
     "release_date":  "2026-12-26",
     "download_url":  "https://github.com/thanhtk93-blip/san-bong-huong-duong/releases/latest/download/SanBongHuongDuong.exe",
     "page_url":  "https://github.com/thanhtk93-blip/san-bong-huong-duong/releases/latest",
     "web_url":  "https://thanhtk93-blip.github.io/san-bong-huong-duong/",
-    "changelog":  "- Hiển thị trực tiếp số phiên bản (v3.1.2) ngay trên thanh tiêu đề (bấm vào để kiểm tra cập nhật ngay)\n- Kiểm tra bản mới tức thì qua GitHub Releases API (không bị trễ cache), tự kiểm tra mỗi 2 phút và khi mở lại cửa sổ\n- Tự động tạo biểu tượng 🌻 Sân bóng Hướng Dương ngoài Desktop khi mở phần mềm Windows",
-    "size_bytes":  300032
+    "changelog":  "- Tự động tắt bản cũ đang chạy ngầm ở khay hệ thống khi bạn mở file .exe bản mới (không còn bị mở nhầm bản cũ)\n- Hiển thị rõ số phiên bản (v3.1.3) ngay trên thanh tiêu đề\n- Tự động tạo biểu tượng 🌻 Sân bóng Hướng Dương ngoài Desktop",
+    "size_bytes":  300544
 }
