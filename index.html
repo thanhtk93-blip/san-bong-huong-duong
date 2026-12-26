@@ -189,7 +189,7 @@ td{padding:10px;border-bottom:1px solid var(--bd)}
 <body>
 <div class="app">
 <aside>
- <div class="logo"><span>🌻</span><div><b id="brand">Sân bóng Hướng Dương</b><small id="verSub">Pro v3.1.3 · Quản lý sân</small></div></div>
+ <div class="logo"><span>🌻</span><div><b id="brand">Sân bóng Hướng Dương</b><small id="verSub">Pro v3.1.4 · Quản lý sân</small></div></div>
  <div class="nav">
   <a data-p="pos">🏟️ <span>Bán hàng</span></a>
   <a data-p="debt">📒 <span>Khách & Nợ</span><span class="nb" id="navDebt" style="display:none">0</span></a>
@@ -204,13 +204,11 @@ td{padding:10px;border-bottom:1px solid var(--bd)}
 
 <div class="main">
  <div class="top"><h2 id="title">Bán hàng</h2>
-  <button class="btn sec sm" id="btnVer" onclick="checkForUpdate(true)" title="Bấm để kiểm tra cập nhật" style="font-variant-numeric:tabular-nums">v3.1.3</button>
-  <button class="btn sec sm" id="btnSound" onclick="toggleSound()" title="Chuông báo hết giờ">🔔</button>
+  <button class="btn sec sm" id="btnVer" onclick="checkForUpdate(true)" title="Bấm để kiểm tra cập nhật" style="font-variant-numeric:tabular-nums">v3.1.4</button>
   <button class="btn blue sm" id="btnUpd" style="display:none" onclick="openUpdateModal()">⬆ Bản mới</button>
   <button class="btn sec sm" id="btnLan" style="display:none" onclick="openLan()">📱 ĐT</button>
   <button class="btn sec sm" id="btnCloudLogin" style="display:none" onclick="openAuthGate()">☁️ Đồng bộ</button>
   <button class="btn sec sm" id="btnUser" style="display:none" onclick="go('set')"></button>
-  <div class="chip alert" id="tOverChip" style="display:none" onclick="go('pos')">⏰ Quá giờ: <b id="tOver">0</b></div>
   <div class="chip hide-m">Đang chơi: <b id="tActive">0</b></div>
   <div class="chip" id="tTodayChip" onclick="go('report')" style="cursor:pointer">Hôm nay: <b id="tToday">0đ</b></div>
   <div class="chip hide-m" id="clock"></div>
@@ -366,7 +364,7 @@ td{padding:10px;border-bottom:1px solid var(--bd)}
   </div>
   <div class="card" style="margin-top:18px"><h3>🗄 Dữ liệu, Phiên bản &amp; Sao lưu</h3>
    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
-    <span class="badge b-free" id="verBadge">Phiên bản v3.1.3</span>
+    <span class="badge b-free" id="verBadge">Phiên bản v3.1.4</span>
     <span class="mut" id="updStatus">Tự động kiểm tra cập nhật từ GitHub</span>
    </div>
    <div id="dataPathInfo" class="mut" style="margin-bottom:10px;display:none"></div>
@@ -383,20 +381,21 @@ td{padding:10px;border-bottom:1px solid var(--bd)}
 
 <datalist id="custSuggest"></datalist>
 
-<!-- BẮT ĐẦU THEO SỐ PHÚT -->
+<!-- NHẬP SỐ PHÚT ĐỂ TÍNH TIỀN -->
 <div class="modal" id="mStart"><div class="box">
  <div class="mh"><h3 id="stTitle"></h3><button class="x" onclick="closeM('mStart')">×</button></div>
  <div class="mb">
-  <label>Số phút chơi</label><div class="quick" id="stQuick" style="margin-top:0"></div>
-  <input type="number" id="stMins" min="1" placeholder="Hoặc tự nhập số phút" style="margin-top:8px;font-size:18px;font-weight:700" oninput="markQuick()">
-  <div class="row" style="margin-top:14px"><div><label>Giờ vào</label><input type="time" id="stStart"></div></div>
-  <div class="row" style="margin-top:14px">
+  <label>Nhập số phút chơi để tính tiền</label><div class="quick" id="stQuick" style="margin-top:0"></div>
+  <input type="number" id="stMins" min="1" placeholder="Hoặc tự nhập số phút (vd: 75, 90, 120)" style="margin-top:8px;font-size:20px;font-weight:800" oninput="markQuick()">
+  <div id="stFeePreview" style="margin-top:10px;padding:10px 12px;border-radius:10px;background:#f0fdf4;border:1px solid #bbf7d0;display:flex;justify-content:space-between;align-items:center"></div>
+  <div class="row" style="margin-top:12px"><div><label>Giờ bắt đầu đá (để áp đúng giá thường / cao điểm)</label><input type="time" id="stStart" oninput="markQuick()"></div></div>
+  <div class="row" style="margin-top:12px">
    <div><label><i class="dot" style="background:var(--ta)"></i>Tên đội 1</label><input id="stA" list="custSuggest" placeholder="Đội A (vd: Áo đỏ)" oninput="checkTeamDebt()"></div>
    <div><label><i class="dot" style="background:var(--tb)"></i>Tên đội 2</label><input id="stB" list="custSuggest" placeholder="Đội B (vd: Áo xanh)" oninput="checkTeamDebt()"></div>
   </div>
   <div id="stDebtWarn" style="margin-top:10px;display:none;background:#ffedd5;color:#9a3412;padding:9px 12px;border-radius:8px;font-size:13px"></div>
  </div>
- <div class="mf"><button class="btn sec f" onclick="closeM('mStart')">Hủy</button><button class="btn f lg" onclick="startFixed()">▶ Bắt đầu</button></div>
+ <div class="mf"><button class="btn sec" onclick="closeM('mStart')">Hủy</button><button class="btn blue f" onclick="startFixed(false)">🥤 Mở &amp; Gọi nước</button><button class="btn f" onclick="startFixed(true)">💳 Tính tiền ngay</button></div>
 </div></div>
 
 <!-- POS -->
@@ -530,7 +529,7 @@ td{padding:10px;border-bottom:1px solid var(--bd)}
 window.onerror=(m,u,l)=>{toast('Lỗi: '+m+' (dòng '+l+')',1)};
 const $=id=>document.getElementById(id);
 const L=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
-const APP_VER='3.1.3';
+const APP_VER='3.1.4';
 const GH_RAW_VER='https://raw.githubusercontent.com/thanhtk93-blip/san-bong-huong-duong/main/version.json';
 const GH_REL_API='https://api.github.com/repos/thanhtk93-blip/san-bong-huong-duong/releases/latest';
 const SB_URL='https://eeyzcpfqivszjnijexea.supabase.co';
@@ -882,15 +881,14 @@ async function initAppMode(){
 function playMs(s){return Math.max(0,((s.pausedAt||Date.now())-s.start)-(s.pausedMs||0))}
 function mins(s){return s.mins!=null?s.mins:Math.max(0,Math.floor(playMs(s)/60000))}
 const fixed=s=>s.mins!=null&&!s._auto;
-function isOvertime(s){return fixed(s)&&!s.parts&&!s.pausedAt&&playMs(s)>s.mins*60000}
+function isOvertime(s){return false}
 function timerHtml(s){
  if(s.parts)return '✔ Đã chốt '+fmtM(s.mins);
+ if(fixed(s))return fmtM(s.mins)+' <span style="font-size:16px;font-weight:600;color:var(--mut)">('+s.mins+' phút)</span>';
  if(s.pausedAt)return '<span style="color:var(--blue);font-size:24px">⏸ Tạm dừng ('+hms(playMs(s)/1000)+')</span>';
- if(fixed(s)){const left=(s.mins*60000-playMs(s))/1000;if(left>0)return '⏳ '+hms(left);return '<span style="color:var(--red);font-size:23px">⏰ Quá giờ +'+hms(-left)+'</span>'}
  return hms(playMs(s)/1000);
 }
-function progHtml(s){if(!fixed(s)||s.parts||!s.mins)return'';const pct=Math.min(100,Math.round(playMs(s)/(s.mins*60000)*100));
- const cls=playMs(s)>s.mins*60000?'over':pct>=85?'warn':'';return `<div class="pbar ${cls}"><i style="width:${pct}%"></i></div>`}
+function progHtml(s){return ''}
 function inPeak(m){const a=toMin(set.peakFrom),b=toMin(set.peakTo);if(a==b)return false;return a<b?(m>=a&&m<b):(m>=a||m<b)}
 function rnd(v){const r=+set.round||1;return Math.round(v/r)*r}
 function feeDetail(s){const p=pitchOf(s);if(!s.pitch||!p)return{fee:0,n:0,pk:0};
@@ -946,13 +944,10 @@ function renderTop(){
  $('tToday').textContent=money(todaySales+todayCol);
  const actP=sess.filter(s=>!s.paid&&s.pitch);
  $('tActive').textContent=actP.length+'/'+pitches.length+' sân';
- const overs=actP.filter(isOvertime).length;
- $('tOverChip').style.display=overs?'':'none';$('tOver').textContent=overs;
  const openD=debts.filter(d=>debtRem(d)>0).length;
  $('navDebt').style.display=openD?'':'none';$('navDebt').textContent=openD;
  const lows=prods.filter(p=>p.stock!=null&&p.stock<=(p.minStock??10)).length;
  $('navLow').style.display=lows?'':'none';$('navLow').textContent=lows;
- $('btnSound').textContent=set.sound?'🔔':'🔕';
  $('brand').textContent=set.name;document.title=set.name;
 }
 
@@ -974,12 +969,12 @@ function renderPos(){
   if(!s)return `<div class="pc"><div class="hd"><b>${esc(p.name)}</b><span class="badge b-free">● Trống</span></div>
    <div class="bd"><div class="mut">Giá thường: <b style="color:var(--txt)">${money(p.price)}</b>/h</div><div class="mut">Cao điểm: <b style="color:var(--txt)">${money(p.peak)}</b>/h <small>(${set.peakFrom}–${set.peakTo})</small></div></div>
    <div class="ft"><button class="btn f" onclick="startP(${p.id})">⏱ Bấm giờ</button><button class="btn blue f" onclick="openStart(${p.id})">⏳ Nhập phút</button></div></div>`;
-  const over=isOvertime(s),cls=s.pausedAt?'paused':over?'over':'use';
-  const badge=s.parts?'<span class="badge b-low">Chờ đội còn lại</span>':s.pausedAt?'<span class="badge b-cash">⏸ Tạm dừng</span>':fixed(s)?`<span class="badge b-use">⏳ Gói ${s.mins}p</span>`:'<span class="badge b-use">⏱ Đang bấm giờ</span>';
+  const cls=s.pausedAt?'paused':'use';
+  const badge=s.parts?'<span class="badge b-low">Chờ đội còn lại</span>':s.pausedAt?'<span class="badge b-cash">⏸ Tạm dừng</span>':fixed(s)?`<span class="badge b-cash">💵 Tính ${s.mins} phút</span>`:'<span class="badge b-use">⏱ Đang bấm giờ</span>';
   const tm=s.feeMode=='one'?'':`<div style="display:flex;gap:12px;flex-wrap:wrap;font-size:13px">${['A','B'].map(t=>`<span><i class="dot" style="background:${TC[t]}"></i>${esc(tname(s,t))}: <b data-tm="${s.id}:${t}">${money(partAmt(s,t))}</b></span>`).join('')}</div>`;
   return `<div class="pc ${cls}"><div class="hd"><b>${esc(p.name)}</b>${badge}</div>
-   <div class="bd"><div class="mut">Vào ${hhmm(s.start)}${fixed(s)?' → '+hhmm(s.start+(s.pausedMs||0)+s.mins*60000):''}${s.note?' · 📝 '+esc(s.note):''}</div>
-   <div class="timer" data-t="${s.id}">${timerHtml(s)}</div><div data-pb="${s.id}">${progHtml(s)}</div>
+   <div class="bd"><div class="mut">${fixed(s)?'Khung giờ':'Vào'} ${hhmm(s.start)}${fixed(s)?' → '+hhmm(s.start+s.mins*60000):''}${s.note?' · 📝 '+esc(s.note):''}</div>
+   <div class="timer" data-t="${s.id}">${timerHtml(s)}</div>
    ${tm}<div class="mut">Tổng tạm tính: <b data-a="${s.id}" style="color:var(--txt);font-size:16px">${money(openTotal(s))}</b></div></div>
    <div class="ft"><button class="btn sec f" onclick="openPos(${s.id})">🥤 Gọi món</button><button class="btn warn f" onclick="openPos(${s.id},1)">💳 Tính tiền</button></div></div>`}).join('');
  h+=act.filter(s=>!s.pitch).map(s=>`<div class="pc use"><div class="hd"><b>Bán lẻ${s.cust?' · '+esc(s.cust):''}</b><span class="badge b-use">Chưa TT</span></div>
@@ -991,16 +986,25 @@ function renderPos(){
 }
 function newSess(pid,o){return Object.assign({id:uid(),pitch:pid,start:Date.now(),mins:null,pausedAt:null,pausedMs:0,items:[],paid:false,cust:'',note:'',teams:{A:'Đội A',B:'Đội B'},feeMode:'half',loserAll:false,fp:{},parts:0},o||{})}
 function startP(pid){if(sess.some(s=>!s.paid&&s.pitch==pid))return;sess.push(newSess(pid));save();render();toast('⏱ Bắt đầu bấm giờ '+pitches.find(p=>p.id==pid).name)}
-function openStart(pid){startPid=pid;$('stTitle').textContent='Bắt đầu '+pitches.find(p=>p.id==pid).name;
- $('stQuick').innerHTML=packs().map(v=>`<button data-v="${v}" onclick="$('stMins').value=${v};markQuick()">${v>=60&&v%30==0?fmtM(v):v+'p'}</button>`).join('');
+function openStart(pid){startPid=pid;$('stTitle').textContent='Tính tiền theo phút – '+pitches.find(p=>p.id==pid).name;
+ $('stQuick').innerHTML=packs().map(v=>`<button data-v="${v}" onclick="$('stMins').value=${v};markQuick()">${v>=60&&v%30==0?fmtM(v)+' ('+v+'p)':v+'p'}</button>`).join('');
  $('stMins').value=packs()[1]||packs()[0]||90;$('stStart').value=hhmm(Date.now());$('stA').value='';$('stB').value='';$('stDebtWarn').style.display='none';markQuick();show('mStart')}
 function checkTeamDebt(){const msgs=[];[$('stA').value.trim(),$('stB').value.trim()].forEach(n=>{const d=custDebtByName(n);if(d>0)msgs.push('⚠ '+n+' đang còn nợ cũ: '+money(d))});
  $('stDebtWarn').style.display=msgs.length?'':'none';$('stDebtWarn').innerHTML=msgs.join('<br>')}
-function markQuick(){$('stQuick').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v==$('stMins').value))}
-function timeToday(v){const d=new Date(),[h,m]=v.split(':');d.setHours(+h,+m,0,0);if(d.getTime()-Date.now()>12*3600000)d.setDate(d.getDate()-1);return d.getTime()}
-function startFixed(){const m=Math.floor(+$('stMins').value);if(!(m>0))return toast('Nhập số phút',1);if(sess.some(s=>!s.paid&&s.pitch==startPid))return closeM('mStart');
+function markQuick(){
+ $('stQuick').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v==$('stMins').value));
+ const m=Math.max(0,Math.floor(+$('stMins').value||0));
  const st=$('stStart').value?timeToday($('stStart').value):Date.now();
- sess.push(newSess(startPid,{start:st,mins:m,teams:{A:$('stA').value.trim()||'Đội A',B:$('stB').value.trim()||'Đội B'}}));save();closeM('mStart');render();toast('Đã bắt đầu gói '+m+' phút')}
+ const fd=feeDetail({pitch:startPid,start:st,mins:m});
+ $('stFeePreview').innerHTML=`<div><b>Tiền sân (${fmtM(m)})</b>${fd.pk?`<div class="mut" style="font-size:12px">${fd.n}p giá thường · ${fd.pk}p cao điểm</div>`:''}</div><b style="font-size:20px;color:var(--pri2)">${money(fd.fee)}</b>`;
+}
+function timeToday(v){const d=new Date(),[h,m]=v.split(':');d.setHours(+h,+m,0,0);if(d.getTime()-Date.now()>12*3600000)d.setDate(d.getDate()-1);return d.getTime()}
+function startFixed(goPay){const m=Math.floor(+$('stMins').value);if(!(m>0))return toast('Nhập số phút',1);if(sess.some(s=>!s.paid&&s.pitch==startPid))return closeM('mStart');
+ const st=$('stStart').value?timeToday($('stStart').value):Date.now();
+ const ns=newSess(startPid,{start:st,mins:m,teams:{A:$('stA').value.trim()||'Đội A',B:$('stB').value.trim()||'Đội B'}});
+ sess.push(ns);save();closeM('mStart');render();
+ toast('Đã tính '+m+' phút ('+money(fee(ns))+')');
+ openPos(ns.id,goPay?1:0)}
 function newRetail(){const s=newSess(null);sess.push(s);save();render();openPos(s.id)}
 
 /* ---------- POS modal ---------- */
@@ -1056,6 +1060,7 @@ function renderSum(){const s=get(cur);if(!s)return;let h='';
  if(!s.pitch){h=`<div class="ln tt"><span>TỔNG</span><span>${money(drinks(s))}</span></div><button class="btn lg" style="width:100%;margin-top:8px" onclick="openPay('ALL')">💳 Thanh toán</button>`;setHTML($('posSum'),h);return}
  const lock=s.parts>0;
  $('posTime').innerHTML=timerHtml(s);
+ $('btnPause').style.display=(s.pitch&&!fixed(s))?'':'none';
  $('btnPause').textContent=s.pausedAt?'▶ Tiếp tục':'⏸ Tạm dừng';$('btnPause').disabled=lock;$('btnMove').disabled=lock;
  ['posStart','posMins'].forEach(i=>$(i).disabled=lock);$('btnAuto').disabled=lock;
  $('btnAuto').classList.toggle('blue',!fixed(s)&&!lock);$('btnAuto').style.color=!fixed(s)&&!lock?'#fff':'';
@@ -1421,10 +1426,8 @@ function wipe(){if(!confirm('Xóa TOÀN BỘ hóa đơn đã thanh toán? Không
 function tick(){
  const d=new Date();$('clock').textContent=['CN','T2','T3','T4','T5','T6','T7'][d.getDay()]+' '+dtStr(d)+':'+pad(d.getSeconds());
  document.querySelectorAll('[data-t]').forEach(e=>{const s=get(e.dataset.t);if(s)setHTML(e,timerHtml(s))});
- document.querySelectorAll('[data-pb]').forEach(e=>{const s=get(e.dataset.pb);if(s)setHTML(e,progHtml(s))});
  document.querySelectorAll('[data-a]').forEach(e=>{const s=get(e.dataset.a);if(s)e.textContent=money(openTotal(s))});
  document.querySelectorAll('[data-tm]').forEach(e=>{const[id,t]=e.dataset.tm.split(':'),s=get(id);if(s)e.textContent=money(partAmt(s,t))});
- sess.filter(s=>!s.paid&&s.pitch&&isOvertime(s)).forEach(s=>{if(!dinged.has(s.id)){dinged.add(s.id);chime();toast('⏰ '+(pitchOf(s)?.name||'Sân')+' đã hết giờ!')}});
  if($('mPos').classList.contains('show')&&!$('mPay').classList.contains('show'))renderSum();
  if(d.getSeconds()==0){renderTop();if(!document.querySelector('.modal.show'))renderPos()}
 }
