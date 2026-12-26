@@ -163,15 +163,21 @@ td{padding:10px;border-bottom:1px solid var(--bd)}
  .receipt{width:100%}.pbreak{border:0;margin:0}
 }
 @media(max-width:900px){
- .app{flex-direction:column}
- aside{width:100%;height:auto;position:fixed;bottom:0;top:auto;flex-direction:row;z-index:10;border-top:1px solid #1e293b}
+ html,body{overflow-x:hidden;max-width:100%}
+ input,select,textarea{font-size:16px}
+ .app{flex-direction:column;width:100%;overflow-x:hidden}
+ aside{width:100%;height:auto;position:fixed;bottom:0;left:0;right:0;top:auto;flex-direction:row;z-index:10;border-top:1px solid #1e293b}
  aside .logo,aside .foot{display:none}
- .nav{display:flex;padding:0;width:100%;overflow-x:auto}
- aside a{flex:1;flex-direction:column;gap:2px;padding:7px 2px;font-size:10.5px;border-left:0;border-top:3px solid transparent;min-width:52px;text-align:center}
+ .nav{display:flex;padding:0;width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+ .nav::-webkit-scrollbar{display:none}
+ aside a{flex:0 0 auto;flex-direction:column;gap:2px;padding:7px 8px;font-size:10.5px;border-left:0;border-top:3px solid transparent;min-width:64px;text-align:center}
  aside a.on{border-top-color:#facc15}
- aside a .nb{position:absolute;top:2px;right:4px;font-size:9px;padding:0 5px}
- .main{padding-bottom:68px}.page{padding:12px}
- .top{padding:10px 12px}
+ aside a .nb{position:absolute;top:2px;right:6px;font-size:9px;padding:0 5px}
+ .main{padding-bottom:68px;width:100%;max-width:100%}.page{padding:12px}
+ .top{padding:8px 12px;gap:6px}.top h2{font-size:16px;min-width:0}
+ .chip{padding:4px 9px;font-size:12px}
+ .stats{grid-template-columns:1fr 1fr;gap:8px}.stat{padding:11px 12px}.stat div{font-size:17px}
+ .grid{grid-template-columns:1fr}
  .two,.eq2{grid-template-columns:1fr}
  .pos{grid-template-columns:1fr;overflow:auto}
  .pos .l{border-right:0;max-height:40vh}
@@ -183,7 +189,7 @@ td{padding:10px;border-bottom:1px solid var(--bd)}
 <body>
 <div class="app">
 <aside>
- <div class="logo"><span>🌻</span><div><b id="brand">Sân bóng Hướng Dương</b><small>Pro v3.0 · Quản lý sân</small></div></div>
+ <div class="logo"><span>🌻</span><div><b id="brand">Sân bóng Hướng Dương</b><small id="verSub">Pro v3.1.0 · Quản lý sân</small></div></div>
  <div class="nav">
   <a data-p="pos">🏟️ <span>Bán hàng</span></a>
   <a data-p="debt">📒 <span>Khách & Nợ</span><span class="nb" id="navDebt" style="display:none">0</span></a>
@@ -199,6 +205,7 @@ td{padding:10px;border-bottom:1px solid var(--bd)}
 <div class="main">
  <div class="top"><h2 id="title">Bán hàng</h2>
   <button class="btn sec sm" id="btnSound" onclick="toggleSound()" title="Chuông báo hết giờ">🔔</button>
+  <button class="btn blue sm" id="btnUpd" style="display:none" onclick="openUpdateModal()">⬆ Bản mới</button>
   <button class="btn sec sm" id="btnLan" style="display:none" onclick="openLan()">📱 ĐT</button>
   <button class="btn sec sm" id="btnCloudLogin" style="display:none" onclick="openAuthGate()">☁️ Đồng bộ</button>
   <button class="btn sec sm" id="btnUser" style="display:none" onclick="go('set')"></button>
@@ -356,12 +363,16 @@ td{padding:10px;border-bottom:1px solid var(--bd)}
     <table><thead><tr><th>Email</th><th>Trạng thái</th><th></th></tr></thead><tbody id="stfList"></tbody></table>
    </div>
   </div>
-  <div class="card" style="margin-top:18px"><h3>🗄 Dữ liệu & Sao lưu</h3>
+  <div class="card" style="margin-top:18px"><h3>🗄 Dữ liệu, Phiên bản &amp; Sao lưu</h3>
+   <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+    <span class="badge b-free" id="verBadge">Phiên bản v3.1.0</span>
+    <span class="mut" id="updStatus">Tự động kiểm tra cập nhật từ GitHub</span>
+   </div>
    <div id="dataPathInfo" class="mut" style="margin-bottom:10px;display:none"></div>
-   <div class="row"><button class="btn sec" onclick="backup()">⬇ Sao lưu (file JSON)</button>
+   <div class="row"><button class="btn blue" onclick="checkForUpdate(true)">🔄 Kiểm tra cập nhật</button>
+   <button class="btn sec" onclick="backup()">⬇ Sao lưu (file JSON)</button>
    <label class="btn sec" style="margin:0;font-size:14px;color:var(--txt)">⬆ Khôi phục từ file<input type="file" accept=".json" hidden onchange="restore(this)"></label>
-   <button class="btn blue" id="btnLanSet" style="display:none" onclick="openLan()">📱 Kết nối điện thoại</button>
-   <button class="btn sec" onclick="location.reload()">🔄 Tải lại / Cập nhật</button>
+   <button class="btn sec" id="btnLanSet" style="display:none" onclick="openLan()">📱 Kết nối điện thoại</button>
    <button class="btn red" onclick="wipe()">Xóa toàn bộ hóa đơn</button></div>
   </div>
  </section>
@@ -483,6 +494,13 @@ td{padding:10px;border-bottom:1px solid var(--bd)}
  <div class="mf"><button class="btn f" onclick="closeM('mLan')">Đóng</button></div>
 </div></div>
 
+<!-- THÔNG BÁO CẬP NHẬT PHIÊN BẢN MỚI -->
+<div class="modal" id="mUpdate"><div class="box">
+ <div class="mh"><h3>🚀 Có bản cập nhật mới!</h3><button class="x" onclick="closeM('mUpdate')">×</button></div>
+ <div class="mb" id="updBody"></div>
+ <div class="mf" id="updFoot"></div>
+</div></div>
+
 <!-- ĐĂNG NHẬP ONLINE -->
 <div id="authGate"><div class="auth-card">
  <div style="text-align:center;margin-bottom:18px">
@@ -510,6 +528,8 @@ td{padding:10px;border-bottom:1px solid var(--bd)}
 window.onerror=(m,u,l)=>{toast('Lỗi: '+m+' (dòng '+l+')',1)};
 const $=id=>document.getElementById(id);
 const L=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const APP_VER='3.1.0';
+const GH_RAW_VER='https://raw.githubusercontent.com/thanhtk93-blip/san-bong-huong-duong/main/version.json';
 const SB_URL='https://eeyzcpfqivszjnijexea.supabase.co';
 const SB_KEY='sb_publishable_ppLX11I6b3F03T1IrfXnDg_3gwuxZwJ';
 const BANKS=[['970436','Vietcombank'],['970415','VietinBank'],['970418','BIDV'],['970405','Agribank'],['970422','MB Bank'],['970407','Techcombank'],['970416','ACB'],['970432','VPBank'],['970423','TPBank'],['970403','Sacombank'],['970437','HDBank'],['970441','VIB'],['970443','SHB'],['970448','OCB'],['970426','MSB'],['970431','Eximbank'],['970440','SeABank'],['970449','LPBank'],['970428','Nam A Bank'],['970409','Bac A Bank']];
@@ -524,55 +544,76 @@ let expenses=L('expenses',[]);
 let shifts=L('shifts',[]);
 let set=Object.assign({},DEF_SET,L('set',{}));
 
-let appMode=false,appInfo=null,srvVer=0,pushTimer=null,pushing=false,dirty=false;
+let appMode=false,appInfo=null,srvVer=0,pushTimer=null,pushing=false,dirty=false,syncState='idle',latestUpdate=null;
 let sb=null,cloudMode=false,cloudUser=null,cloudVenueId=null,cloudRole='owner',cloudVer=0,cloudChan=null,authTab='in';
 let cur=null,curTeam='A',cat='Tất cả',payMethod='cash',payCtx=null,billHtml='',editP=null,editD=null,editC=null,startPid=null,debtTab='open',colId=null,colMethod='cash',stockPid=null;
 const dinged=new Set();
 
-const S=(k,v)=>{localStorage.setItem(k,JSON.stringify(v));if(appMode||cloudMode)schedPush()};
+const S=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(appMode||cloudMode)schedPush()};
 function normalizeData(){
+ if(!set||typeof set!=='object')set=Object.assign({},DEF_SET);
+ else set=Object.assign({},DEF_SET,set);
  if(!set.name||set.name=='Sân bóng ABC')set.name=DEF_SET.name;
  if(set.sound===undefined)set.sound=true;
- pitches.forEach(p=>{if(!p.peak)p.peak=p.price});
- prods.forEach(p=>{if(!p.cat)p.cat='Nước uống';if(p.stock===undefined)p.stock=null;if(p.cost===undefined)p.cost=0;if(p.minStock===undefined)p.minStock=10});
- sess.forEach(s=>{if(!s.items)s.items=[];if(!s.paid&&s.pitch){s.teams=s.teams||{A:'Đội A',B:'Đội B'};s.feeMode=s.feeMode||'half';s.fp=s.fp||{}}});
+ if(!Array.isArray(pitches))pitches=[];
+ if(!Array.isArray(prods))prods=[];
+ if(!Array.isArray(sess))sess=[];
  if(!Array.isArray(debts))debts=[];
  if(!Array.isArray(customers))customers=[];
  if(!Array.isArray(expenses))expenses=[];
  if(!Array.isArray(shifts))shifts=[];
+ pitches.forEach(p=>{p.price=+p.price||0;if(!p.peak)p.peak=p.price});
+ prods.forEach(p=>{p.price=+p.price||0;if(!p.cat)p.cat='Nước uống';if(p.stock===undefined)p.stock=null;if(p.cost===undefined)p.cost=0;if(p.minStock===undefined)p.minStock=10});
+ sess.forEach(s=>{
+  if(!Array.isArray(s.items))s.items=[];
+  if(s.pausedMs===undefined)s.pausedMs=0;
+  if(s.discount===undefined)s.discount=0;
+  if(s.paid&&!s.method)s.method='cash';
+  if(s.paid&&!s.paidAt)s.paidAt=s.end||s.start||Date.now();
+  if(!s.paid&&s.pitch){s.teams=s.teams||{A:'Đội A',B:'Đội B'};s.feeMode=s.feeMode||'half';s.fp=s.fp||{}}
+ });
+ debts.forEach(d=>{if(!Array.isArray(d.payments))d.payments=[];d.amount=+d.amount||0;d.paidAmt=+d.paidAmt||0});
 }
 normalizeData();
-function snapshot(){return{pitches,prods,sess,debts,customers,expenses,shifts,set}}
-function applyData(d){
- if(!d)return;
+function snapshot(){return{schemaVer:3,appVer:APP_VER,pitches,prods,sess,debts,customers,expenses,shifts,set}}
+function applyData(d,resetMissing){
+ if(!d||typeof d!=='object')return;
  if(Array.isArray(d.pitches))pitches=d.pitches;
  if(Array.isArray(d.prods))prods=d.prods;
  if(Array.isArray(d.sess))sess=d.sess;
- if(Array.isArray(d.debts))debts=d.debts;
- if(Array.isArray(d.customers))customers=d.customers;
- if(Array.isArray(d.expenses))expenses=d.expenses;
- if(Array.isArray(d.shifts))shifts=d.shifts;
+ if(Array.isArray(d.debts))debts=d.debts;else if(resetMissing)debts=[];
+ if(Array.isArray(d.customers))customers=d.customers;else if(resetMissing)customers=[];
+ if(Array.isArray(d.expenses))expenses=d.expenses;else if(resetMissing)expenses=[];
+ if(Array.isArray(d.shifts))shifts=d.shifts;else if(resetMissing)shifts=[];
  if(d.set&&typeof d.set==='object')set=Object.assign({},DEF_SET,d.set);
  normalizeData();
- ['pitches','prods','sess','debts','customers','expenses','shifts','set'].forEach(k=>localStorage.setItem(k,JSON.stringify(snapshot()[k])));
+ try{['pitches','prods','sess','debts','customers','expenses','shifts','set'].forEach(k=>localStorage.setItem(k,JSON.stringify(snapshot()[k])))}catch(e){}
 }
-function schedPush(){dirty=true;clearTimeout(pushTimer);pushTimer=setTimeout(()=>pushServer(),220)}
+function schedPush(){dirty=true;syncState='saving';updateSideFoot();clearTimeout(pushTimer);pushTimer=setTimeout(()=>pushServer(),220)}
 async function pushServer(force){
  if(!appMode&&!cloudMode)return;
  if(pushing&&!force){dirty=true;return}
- clearTimeout(pushTimer);pushing=true;dirty=false;
+ clearTimeout(pushTimer);pushing=true;dirty=false;syncState='saving';
+ let failed=false;
  try{
   const snap=snapshot();
   if(appMode){
-   const r=await fetch('/api/data',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(snap)});
-   if(r.ok){const j=await r.json();if(j.version)srvVer=j.version}
+   const r=await fetch('/api/data',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(snap),keepalive:true});
+   if(r.ok){const j=await r.json();if(j.version)srvVer=j.version}else failed=true;
   }
   if(cloudMode&&sb&&cloudVenueId){
    const {data,error}=await sb.from('venues').update({name:set.name||DEF_SET.name,data:snap}).eq('id',cloudVenueId).select('version').single();
    if(!error&&data&&data.version)cloudVer=data.version;
+   else failed=true;
   }
- }catch(e){}
- finally{pushing=false;if(dirty)schedPush()}
+ }catch(e){failed=true}
+ finally{
+  pushing=false;
+  if(failed){dirty=true;syncState='offline'}
+  else{syncState='ok'}
+  updateSideFoot();
+  if(dirty&&!failed)schedPush();
+ }
 }
 async function pullServer(force){
  if((!appMode&&!cloudMode)||pushing||dirty)return;
@@ -583,9 +624,10 @@ async function pullServer(force){
    const {data,error}=await sb.from('venues').select('version,data').eq('id',cloudVenueId).single();
    if(!error&&data&&(force||data.version>cloudVer)){
     cloudVer=data.version||0;
-    if(data.data&&data.data.pitches){applyData(data.data);refreshAfterPull()}
+    if(data.data&&data.data.pitches){applyData(data.data,true);refreshAfterPull()}
     else{await pushServer(true)}
    }
+   syncState='ok';updateSideFoot();
    return;
   }
   if(appMode){
@@ -597,10 +639,73 @@ async function pullServer(force){
    if(!dr.ok)return;
    const dj=await dr.json();
    srvVer=dj.version||0;
-   if(dj.data){applyData(dj.data);refreshAfterPull()}
+   if(dj.data){applyData(dj.data,true);refreshAfterPull()}
    else{await pushServer(true)}
   }
  }catch(e){}
+}
+function cmpVer(a,b){const pa=String(a||'0').split('.').map(x=>parseInt(x)||0),pb=String(b||'0').split('.').map(x=>parseInt(x)||0);for(let i=0;i<Math.max(pa.length,pb.length);i++){if((pa[i]||0)!==(pb[i]||0))return (pa[i]||0)-(pb[i]||0)}return 0}
+async function checkForUpdate(manual){
+ try{
+  let info=null;
+  const src=appMode?('/api/check-update?t='+Date.now()):(location.protocol.startsWith('http')?('./version.json?t='+Date.now()):(GH_RAW_VER+'?t='+Date.now()));
+  const r=await fetch(src,{cache:'no-store'});
+  if(r.ok)info=await r.json();
+  if(!info||!info.version)throw 0;
+  const curV=(appMode&&appInfo&&appInfo.appVersion)?appInfo.appVersion:APP_VER;
+  if(cmpVer(info.version,curV)>0){
+   latestUpdate=info;
+   $('btnUpd').style.display='';
+   $('btnUpd').textContent='⬆ v'+info.version;
+   $('updStatus').innerHTML='<b style="color:var(--blue)">Có bản mới v'+esc(info.version)+'</b> (hiện tại v'+esc(curV)+')';
+   const seen=localStorage.getItem('dismissed_ver');
+   if(manual||seen!==info.version)openUpdateModal();
+  }else{
+   $('btnUpd').style.display='none';
+   $('updStatus').textContent='✔ Đang dùng bản mới nhất (v'+curV+')';
+   if(manual)toast('✔ Bạn đang dùng phiên bản mới nhất v'+curV);
+  }
+ }catch(e){
+  if(manual)toast('Không kiểm tra được cập nhật (kiểm tra kết nối mạng)',1);
+ }
+}
+function openUpdateModal(){
+ if(!latestUpdate)return;
+ const u=latestUpdate,curV=(appMode&&appInfo&&appInfo.appVersion)?appInfo.appVersion:APP_VER;
+ const lines=String(u.changelog||'').split('\n').filter(Boolean).map(l=>`<div style="margin:4px 0">${esc(l)}</div>`).join('');
+ $('updBody').innerHTML=`<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+   <span class="badge b-cash">Hiện tại: v${esc(curV)}</span><span>→</span><span class="badge b-free">Bản mới: v${esc(u.version)}</span>
+   ${u.release_date?`<small class="mut" style="margin-left:auto">${esc(u.release_date)}</small>`:''}
+  </div>
+  <div style="background:#f8fafc;border:1px solid var(--bd);border-radius:10px;padding:12px;font-size:13.5px;line-height:1.55"><b>Có gì mới:</b><div style="margin-top:6px">${lines||'Cải thiện hiệu năng và sửa lỗi.'}</div></div>
+  <p class="mut" style="font-size:12.5px;margin:12px 0 0">✔ Toàn bộ dữ liệu sân, hóa đơn, công nợ và cài đặt QR được giữ nguyên 100%.</p>`;
+ const local=appMode&&(location.hostname=='127.0.0.1'||location.hostname=='localhost');
+ $('updFoot').innerHTML=`<button class="btn sec f" onclick="dismissUpdate()">Để sau</button>`+
+  (local&&u.download_url?`<button class="btn f" id="btnDoUpd" onclick="runExeUpdate()">⬇ Tự động cập nhật ngay</button>`
+   :`<button class="btn f" onclick="runWebUpdate()">🔄 Cập nhật ngay</button>`);
+ show('mUpdate');
+}
+function dismissUpdate(){if(latestUpdate)try{localStorage.setItem('dismissed_ver',latestUpdate.version)}catch(e){}closeM('mUpdate')}
+function runWebUpdate(){
+ const v=latestUpdate?latestUpdate.version:Date.now();
+ toast('Đang tải phiên bản mới...');
+ location.href=location.origin+location.pathname+'?v='+encodeURIComponent(v)+location.hash;
+}
+async function runExeUpdate(){
+ if(!latestUpdate||!latestUpdate.download_url)return;
+ const b=$('btnDoUpd');if(b){b.disabled=true;b.textContent='⏳ Đang tải bản mới...'}
+ try{
+  await pushServer(true);
+  const r=await fetch('/api/update',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({download_url:latestUpdate.download_url})});
+  const j=await r.json();
+  if(!r.ok||!j.ok)throw new Error(j.error||'Cập nhật thất bại');
+  toast('🎉 Đã tải xong! Phần mềm đang tự khởi động lại bản v'+latestUpdate.version+'...');
+  setTimeout(()=>location.reload(),3500);
+ }catch(e){
+  toast('Lỗi cập nhật tự động: '+e.message,1);
+  if(b){b.disabled=false;b.textContent='⬇ Thử lại'}
+  if(latestUpdate.page_url&&confirm('Không tự cập nhật được. Mở trang GitHub để tải thủ công?'))window.open(latestUpdate.page_url,'_blank');
+ }
 }
 function refreshAfterPull(){
  render();
@@ -636,7 +741,8 @@ function updateSideFoot(){
  const local=location.hostname=='127.0.0.1'||location.hostname=='localhost';
  let h='';
  if(cloudMode&&cloudUser){
-  h+='<div style="color:#4ade80;font-weight:600">● Đồng bộ Online</div>'+
+  const stTxt=syncState=='offline'?'<span style="color:#f87171">⚠ Ngoại tuyến (chờ mạng)</span>':syncState=='saving'?'<span style="color:#facc15">⟳ Đang đồng bộ...</span>':'<span style="color:#4ade80">● Đồng bộ Online</span>';
+  h+='<div style="font-weight:600">'+stTxt+'</div>'+
    '<div style="font-size:11.5px;color:#cbd5e1;margin:3px 0 6px;word-break:break-all">'+esc(cloudUser.email)+'</div>'+
    '<button class="btn sec sm" style="width:100%;background:#1e293b;color:#cbd5e1;border-color:#334155" onclick="cloudLogout()">🚪 Đăng xuất</button>';
  }else if(appMode){
@@ -686,11 +792,11 @@ async function onCloudSignedIn(user){
  let v=vs&&vs.length?(vs.find(x=>x.owner_id===user.id)||vs[0]):null;
  if(!v){const {data:nv,error:ie}=await sb.from('venues').insert({name:set.name||DEF_SET.name,owner_id:user.id,data:snapshot()}).select('id,name,owner_id,data,version').single();if(ie)throw ie;v=nv}
  cloudVenueId=v.id;cloudVer=v.version||1;cloudRole=(v.owner_id===user.id)?'owner':'staff';cloudMode=true;
- if(v.data&&Array.isArray(v.data.pitches)){applyData(v.data)}else{await pushServer(true)}
+ if(v.data&&Array.isArray(v.data.pitches)){applyData(v.data,true)}else{await pushServer(true)}
  if(cloudChan)sb.removeChannel(cloudChan);
  cloudChan=sb.channel('venue-'+cloudVenueId).on('postgres_changes',{event:'UPDATE',schema:'public',table:'venues',filter:'id=eq.'+cloudVenueId},payload=>{
   const r=payload.new;if(!r||pushing||dirty||r.version<=cloudVer)return;
-  cloudVer=r.version;if(r.data&&r.data.pitches){applyData(r.data);refreshAfterPull()}
+  cloudVer=r.version;if(r.data&&r.data.pitches){applyData(r.data,true);refreshAfterPull()}
  }).subscribe();
  closeAuthGate();applyRole();render();if(cloudRole=='owner')renderMembers();
 }
@@ -738,11 +844,17 @@ async function initAppMode(){
    sb.auth.onAuthStateChange((ev,sess)=>{if(ev=='PASSWORD_RECOVERY'&&sess){onCloudSignedIn(sess.user).then(()=>changePass())}});
    const {data:{session}}=await sb.auth.getSession();
    if(session&&session.user){await onCloudSignedIn(session.user)}else if(isHttp&&!appMode){openAuthGate()}
-   setInterval(()=>{if(cloudMode)pullServer(false)},10000);
-   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cloudMode)pullServer(false)});
+   setInterval(()=>{if(cloudMode){if(dirty)pushServer(false);else pullServer(false)}},10000);
+   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cloudMode){if(dirty)pushServer(true);else pullServer(false)}});
   }catch(e){if(isHttp&&!appMode)openAuthGate()}
  }
+ window.addEventListener('online',()=>{if(appMode||cloudMode){if(dirty)pushServer(true);else pullServer(true)}});
+ window.addEventListener('beforeunload',()=>{if(dirty&&appMode)pushServer(true)});
+ $('verBadge').textContent='Phiên bản v'+((appMode&&appInfo&&appInfo.appVersion)?appInfo.appVersion:APP_VER);
+ $('verSub').textContent='Pro v'+((appMode&&appInfo&&appInfo.appVersion)?appInfo.appVersion:APP_VER)+' · Quản lý sân';
  applyRole();
+ setTimeout(()=>checkForUpdate(false),2500);
+ setInterval(()=>checkForUpdate(false),15*60*1000);
 }
 
 /* ---------- Tính giờ, giá & kèo 2 đội ---------- */
@@ -1209,7 +1321,7 @@ function renderReport(){
  const pRows=Object.entries(byP).sort((a,b)=>b[1].t-a[1].t);
  $('rPitch').innerHTML=pRows.length?'<tr><th>Sân</th><th class="r">Bill</th><th class="r">Giờ</th><th class="r">Doanh thu</th></tr>'+pRows.map(([n,v])=>`<tr><td><b>${esc(n)}</b></td><td class="r">${v.n}</td><td class="r">${v.m?fmtM(v.m):'—'}</td><td class="r"><b>${money(v.t)}</b></td></tr>`).join(''):'<tr><td class="empty">Chưa có dữ liệu</td></tr>';
 
- const byH=Array(24).fill(0);list.filter(s=>s.pitch).forEach(s=>{const h=new Date(s.start).getHours();byH[h]++});
+ const byH=Array(24).fill(0);list.filter(s=>s.pitch&&s.start).forEach(s=>{const h=new Date(s.start).getHours();if(h>=0&&h<24)byH[h]++});
  const mh=Math.max(1,...byH);
  $('rHour').innerHTML=byH.slice(6,24).map((v,i)=>`<div class="bar blue" title="${i+6}h: ${v} bill"><i style="height:${v/mh*85}%"></i><span>${i+6}h</span></div>`).join('');
 
@@ -1281,7 +1393,7 @@ function saveSet(){set=Object.assign({},set,{name:$('sName').value.trim()||DEF_S
 function backup(){download(JSON.stringify(Object.assign({ver:4,date:new Date().toISOString()},snapshot()),null,1),'huongduong-saoluu-'+dkey(Date.now())+'.json','application/json');toast('Đã tải file sao lưu')}
 function restore(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{try{const d=JSON.parse(r.result);if(!d.sess||!d.pitches)throw 0;
  if(!confirm('Khôi phục sẽ GHI ĐÈ toàn bộ dữ liệu hiện tại. Tiếp tục?'))return;
- applyData(d);if(appMode||cloudMode)await pushServer(true);location.reload()}catch(e){toast('File không hợp lệ',1)}};r.readAsText(f);inp.value=''}
+ applyData(d,true);if(appMode||cloudMode)await pushServer(true);location.reload()}catch(e){toast('File không hợp lệ',1)}};r.readAsText(f);inp.value=''}
 function wipe(){if(!confirm('Xóa TOÀN BỘ hóa đơn đã thanh toán? Không thể hoàn tác.\nNên sao lưu trước!'))return;sess=sess.filter(s=>!s.paid);save();render();toast('Đã xóa')}
 
 /* ---------- Đồng hồ & Chuông báo ---------- */
