@@ -14,14 +14,14 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("Sân bóng Hướng Dương")]
 [assembly: AssemblyProduct("Sân bóng Hướng Dương - Quản lý sân & Bán hàng")]
-[assembly: AssemblyVersion("3.1.3.0")]
-[assembly: AssemblyFileVersion("3.1.3.0")]
+[assembly: AssemblyVersion("3.1.4.0")]
+[assembly: AssemblyFileVersion("3.1.4.0")]
 
 namespace SanBongHuongDuong
 {
     static class Program
     {
-        const string AppVersion = "3.1.3";
+        const string AppVersion = "3.1.4";
         const string VersionJsonUrl = "https://raw.githubusercontent.com/thanhtk93-blip/san-bong-huong-duong/main/version.json";
         const string LatestReleaseApiUrl = "https://api.github.com/repos/thanhtk93-blip/san-bong-huong-duong/releases/latest";
         const string AllowedReleasePrefix = "https://github.com/thanhtk93-blip/san-bong-huong-duong/";
