@@ -26,6 +26,7 @@ namespace SanBongHuongDuong
         static byte[] _htmlBytes;
         static byte[] _iconPngBytes;
         static byte[] _manifestBytes;
+        static byte[] _sbJsBytes;
         static string _dataDir;
         static string _dataFile;
         static string _backupDir;
@@ -219,7 +220,18 @@ namespace SanBongHuongDuong
                     }
                 }
             }
-            string manifest = "{\"name\":\"Sân bóng Hướng Dương\",\"short_name\":\"Hướng Dương\",\"start_url\":\"/\",\"display\":\"standalone\",\"background_color\":\"#f4f6f9\",\"theme_color\":\"#16a34a\",\"icons\":[{\"src\":\"/apple-touch-icon.png\",\"sizes\":\"180x180\",\"type\":\"image/png\"}]}";
+            using (Stream s = asm.GetManifestResourceStream("supabase.min.js"))
+            {
+                if (s != null)
+                {
+                    using (MemoryStream ms = new MemoryStream())
+                    {
+                        s.CopyTo(ms);
+                        _sbJsBytes = ms.ToArray();
+                    }
+                }
+            }
+            string manifest = "{\"name\":\"Sân bóng Hướng Dương\",\"short_name\":\"Hướng Dương\",\"start_url\":\"./\",\"display\":\"standalone\",\"background_color\":\"#f4f6f9\",\"theme_color\":\"#16a34a\",\"icons\":[{\"src\":\"./apple-touch-icon.png\",\"sizes\":\"180x180\",\"type\":\"image/png\"}]}";
             _manifestBytes = Encoding.UTF8.GetBytes(manifest);
         }
 
@@ -380,6 +392,10 @@ namespace SanBongHuongDuong
                     else if (method == "GET" && path == "/manifest.json" && _manifestBytes != null)
                     {
                         SendResponse(stream, 200, "application/manifest+json; charset=utf-8", _manifestBytes);
+                    }
+                    else if (method == "GET" && path == "/supabase.min.js" && _sbJsBytes != null)
+                    {
+                        SendResponse(stream, 200, "application/javascript; charset=utf-8", _sbJsBytes);
                     }
                     else if (method == "GET" && path == "/api/info")
                     {
