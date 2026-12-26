@@ -710,16 +710,23 @@ namespace SanBongHuongDuong
                     if (string.Equals(prev, exePath, StringComparison.OrdinalIgnoreCase)) return false;
                 }
 
+                string tmpLnk = Path.Combine(Path.GetTempPath(), "sbhd_shortcut_" + Process.GetCurrentProcess().Id + ".lnk");
+                try { if (File.Exists(tmpLnk)) File.Delete(tmpLnk); } catch { }
+
                 Type shellType = Type.GetTypeFromProgID("WScript.Shell");
                 if (shellType == null) return false;
                 object shell = Activator.CreateInstance(shellType);
-                object sc = shellType.InvokeMember("CreateShortcut", BindingFlags.InvokeMethod, null, shell, new object[] { lnkPath });
+                object sc = shellType.InvokeMember("CreateShortcut", BindingFlags.InvokeMethod, null, shell, new object[] { tmpLnk });
                 Type scType = sc.GetType();
                 scType.InvokeMember("TargetPath", BindingFlags.SetProperty, null, sc, new object[] { exePath });
                 scType.InvokeMember("WorkingDirectory", BindingFlags.SetProperty, null, sc, new object[] { exeDir });
                 scType.InvokeMember("IconLocation", BindingFlags.SetProperty, null, sc, new object[] { exePath + ",0" });
-                scType.InvokeMember("Description", BindingFlags.SetProperty, null, sc, new object[] { "Phần mềm quản lý Sân bóng Hướng Dương" });
+                scType.InvokeMember("Description", BindingFlags.SetProperty, null, sc, new object[] { "San bong Huong Duong" });
                 scType.InvokeMember("Save", BindingFlags.InvokeMethod, null, sc, null);
+
+                if (!File.Exists(tmpLnk)) return false;
+                if (File.Exists(lnkPath)) File.Delete(lnkPath);
+                File.Move(tmpLnk, lnkPath);
 
                 try { Directory.CreateDirectory(markerDir); File.WriteAllText(markerFile, exePath, Encoding.UTF8); } catch { }
                 return File.Exists(lnkPath);
