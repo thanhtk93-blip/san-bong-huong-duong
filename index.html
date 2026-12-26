@@ -189,7 +189,7 @@ td{padding:10px;border-bottom:1px solid var(--bd)}
 <body>
 <div class="app">
 <aside>
- <div class="logo"><span>🌻</span><div><b id="brand">Sân bóng Hướng Dương</b><small id="verSub">Pro v3.1.0 · Quản lý sân</small></div></div>
+ <div class="logo"><span>🌻</span><div><b id="brand">Sân bóng Hướng Dương</b><small id="verSub">Pro v3.1.1 · Quản lý sân</small></div></div>
  <div class="nav">
   <a data-p="pos">🏟️ <span>Bán hàng</span></a>
   <a data-p="debt">📒 <span>Khách & Nợ</span><span class="nb" id="navDebt" style="display:none">0</span></a>
@@ -365,11 +365,12 @@ td{padding:10px;border-bottom:1px solid var(--bd)}
   </div>
   <div class="card" style="margin-top:18px"><h3>🗄 Dữ liệu, Phiên bản &amp; Sao lưu</h3>
    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
-    <span class="badge b-free" id="verBadge">Phiên bản v3.1.0</span>
+    <span class="badge b-free" id="verBadge">Phiên bản v3.1.1</span>
     <span class="mut" id="updStatus">Tự động kiểm tra cập nhật từ GitHub</span>
    </div>
    <div id="dataPathInfo" class="mut" style="margin-bottom:10px;display:none"></div>
    <div class="row"><button class="btn blue" onclick="checkForUpdate(true)">🔄 Kiểm tra cập nhật</button>
+   <button class="btn sec" id="btnDesk" style="display:none" onclick="makeDesktopIcon()">🖥️ Tạo icon Desktop</button>
    <button class="btn sec" onclick="backup()">⬇ Sao lưu (file JSON)</button>
    <label class="btn sec" style="margin:0;font-size:14px;color:var(--txt)">⬆ Khôi phục từ file<input type="file" accept=".json" hidden onchange="restore(this)"></label>
    <button class="btn sec" id="btnLanSet" style="display:none" onclick="openLan()">📱 Kết nối điện thoại</button>
@@ -528,7 +529,7 @@ td{padding:10px;border-bottom:1px solid var(--bd)}
 window.onerror=(m,u,l)=>{toast('Lỗi: '+m+' (dòng '+l+')',1)};
 const $=id=>document.getElementById(id);
 const L=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
-const APP_VER='3.1.0';
+const APP_VER='3.1.1';
 const GH_RAW_VER='https://raw.githubusercontent.com/thanhtk93-blip/san-bong-huong-duong/main/version.json';
 const SB_URL='https://eeyzcpfqivszjnijexea.supabase.co';
 const SB_KEY='sb_publishable_ppLX11I6b3F03T1IrfXnDg_3gwuxZwJ';
@@ -825,6 +826,7 @@ function openLan(){
  show('mLan');
 }
 function copyText(t){if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast('Đã copy: '+t));else toast(t)}
+async function makeDesktopIcon(){try{const r=await fetch('/api/shortcut',{method:'POST'});const j=await r.json();if(r.ok&&j.ok)toast('✔ Đã tạo icon Sân bóng Hướng Dương ngoài Desktop!');else toast('Không tạo được icon Desktop',1)}catch(e){toast('Chỉ dùng trên máy tính chạy file .exe',1)}}
 async function quitApp(){if(!confirm('Tắt phần mềm Sân bóng Hướng Dương?'))return;try{await pushServer(true);await fetch('/api/shutdown',{method:'POST'})}catch(e){}
  document.body.innerHTML='<div style="display:grid;place-items:center;min-height:100vh;text-align:center"><div><div style="font-size:48px">🌻</div><h2>Phần mềm đã tắt an toàn</h2><p style="color:#64748b">Toàn bộ dữ liệu đã được lưu. Bạn có thể đóng cửa sổ này.</p></div></div>';setTimeout(()=>window.close(),600)}
 async function initAppMode(){
@@ -834,6 +836,7 @@ async function initAppMode(){
  if(isHttp&&isLocal){
   try{const r=await fetch('/api/info?t='+Date.now());if(r.ok){const info=await r.json();if(info&&info.mode==='app'){
    appMode=true;appInfo=info;$('btnLan').style.display='';$('btnLanSet').style.display='';
+   if(h=='127.0.0.1'||h=='localhost')$('btnDesk').style.display='';
    if(info.dataDir){$('dataPathInfo').style.display='';$('dataPathInfo').innerHTML='📁 File dữ liệu tự động lưu tại: <b>'+esc(info.dataDir)+'</b> (có sao lưu tự động mỗi ngày trong thư mục <b>backups</b>).'}
    await pullServer(true);setInterval(()=>{if(!cloudMode)pullServer(false)},2500);
   }}}catch(e){}
