@@ -14,14 +14,14 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("Sân bóng Hướng Dương")]
 [assembly: AssemblyProduct("Sân bóng Hướng Dương - Quản lý sân & Bán hàng")]
-[assembly: AssemblyVersion("3.1.0.0")]
-[assembly: AssemblyFileVersion("3.1.0.0")]
+[assembly: AssemblyVersion("3.1.1.0")]
+[assembly: AssemblyFileVersion("3.1.1.0")]
 
 namespace SanBongHuongDuong
 {
     static class Program
     {
-        const string AppVersion = "3.1.0";
+        const string AppVersion = "3.1.1";
         const string VersionJsonUrl = "https://raw.githubusercontent.com/thanhtk93-blip/san-bong-huong-duong/main/version.json";
         const string AllowedReleasePrefix = "https://github.com/thanhtk93-blip/san-bong-huong-duong/";
         static Mutex _mutex;
@@ -80,6 +80,7 @@ namespace SanBongHuongDuong
             {
                 LoadEmbeddedHtml();
                 InitDataDir();
+                CreateDesktopShortcut(false);
                 StartServer(preferredPort);
                 try { File.WriteAllText(_portFile, _port.ToString()); } catch { }
 
@@ -126,6 +127,17 @@ namespace SanBongHuongDuong
                     try { Process.Start("explorer.exe", _dataDir); } catch { }
                 };
                 menu.Items.Add(folderItem);
+
+                ToolStripMenuItem shortcutItem = new ToolStripMenuItem("🖥️ Tạo icon ngoài Desktop");
+                shortcutItem.Click += (s, e) =>
+                {
+                    bool ok = CreateDesktopShortcut(true);
+                    if (_tray != null)
+                        _tray.ShowBalloonTip(3000, "Biểu tượng Desktop",
+                            ok ? "Đã tạo biểu tượng Sân bóng Hướng Dương ngoài màn hình Desktop!" : "Không thể tạo biểu tượng ngoài Desktop.",
+                            ok ? ToolTipIcon.Info : ToolTipIcon.Warning);
+                };
+                menu.Items.Add(shortcutItem);
 
                 menu.Items.Add(new ToolStripSeparator());
 
@@ -561,6 +573,16 @@ namespace SanBongHuongDuong
                             SendJson(stream, 500, "{\"ok\":false,\"error\":\"" + JsonEsc(ex.Message) + "\"}");
                         }
                     }
+                    else if (method == "POST" && path == "/api/shortcut")
+                    {
+                        if (!isLoopback)
+                        {
+                            SendJson(stream, 403, "{\"error\":\"forbidden\"}");
+                            return;
+                        }
+                        bool ok = CreateDesktopShortcut(true);
+                        SendJson(stream, ok ? 200 : 500, "{\"ok\":" + (ok ? "true" : "false") + "}");
+                    }
                     else if (method == "POST" && path == "/api/shutdown")
                     {
                         if (!isLoopback)
@@ -662,6 +684,47 @@ namespace SanBongHuongDuong
             stream.Write(hb, 0, hb.Length);
             if (data.Length > 0) stream.Write(data, 0, data.Length);
             stream.Flush();
+        }
+
+        static bool CreateDesktopShortcut(bool force)
+        {
+            try
+            {
+                string exePath = Application.ExecutablePath;
+                string desktopDir = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+                if (string.IsNullOrEmpty(desktopDir) || !Directory.Exists(desktopDir)) return false;
+
+                string exeDir = Path.GetDirectoryName(exePath) ?? "";
+                if (!force && string.Equals(exeDir.TrimEnd('\\'), desktopDir.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))
+                    return false;
+
+                string lnkPath = Path.Combine(desktopDir, "Sân bóng Hướng Dương.lnk");
+                string markerDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SanBongHuongDuong");
+                string markerFile = Path.Combine(markerDir, "shortcut_path.txt");
+
+                if (!force && File.Exists(lnkPath)) return true;
+                if (!force && File.Exists(markerFile))
+                {
+                    string prev = "";
+                    try { prev = File.ReadAllText(markerFile, Encoding.UTF8).Trim(); } catch { }
+                    if (string.Equals(prev, exePath, StringComparison.OrdinalIgnoreCase)) return false;
+                }
+
+                Type shellType = Type.GetTypeFromProgID("WScript.Shell");
+                if (shellType == null) return false;
+                object shell = Activator.CreateInstance(shellType);
+                object sc = shellType.InvokeMember("CreateShortcut", BindingFlags.InvokeMethod, null, shell, new object[] { lnkPath });
+                Type scType = sc.GetType();
+                scType.InvokeMember("TargetPath", BindingFlags.SetProperty, null, sc, new object[] { exePath });
+                scType.InvokeMember("WorkingDirectory", BindingFlags.SetProperty, null, sc, new object[] { exeDir });
+                scType.InvokeMember("IconLocation", BindingFlags.SetProperty, null, sc, new object[] { exePath + ",0" });
+                scType.InvokeMember("Description", BindingFlags.SetProperty, null, sc, new object[] { "Phần mềm quản lý Sân bóng Hướng Dương" });
+                scType.InvokeMember("Save", BindingFlags.InvokeMethod, null, sc, null);
+
+                try { Directory.CreateDirectory(markerDir); File.WriteAllText(markerFile, exePath, Encoding.UTF8); } catch { }
+                return File.Exists(lnkPath);
+            }
+            catch { return false; }
         }
 
         static string ExtractJsonString(string json, string key)
