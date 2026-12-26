@@ -244,17 +244,17 @@ td{padding:10px;border-bottom:1px solid var(--bd)}
    <div><label>Các gói phút nhanh (cách nhau dấu phẩy)</label><input id="sPacks" placeholder="60,90,120"></div></div>
   </div>
   <button class="btn lg" onclick="saveSet()">💾 Lưu cài đặt</button>
-  <div class="card" id="cloudCard" style="margin-top:18px;display:none"><h3>👥 Tài khoản & Phân quyền Online</h3>
+  <div class="card" id="cloudCard" style="margin-top:18px;display:none"><h3>☁️ Tài khoản Online (dùng chung)</h3>
    <div class="row" style="align-items:center;margin-bottom:12px">
-    <div style="flex:2">Đang đăng nhập: <b id="accEmail"></b> <span class="badge b-free" id="accRole"></span></div>
+    <div style="flex:2">Đang đăng nhập: <b id="accEmail"></b> <span class="badge b-free" id="accRole">Toàn quyền</span></div>
     <button class="btn sec sm" onclick="changePass()">🔑 Đổi mật khẩu</button>
     <button class="btn red sm" onclick="cloudLogout()">🚪 Đăng xuất</button>
    </div>
    <div id="staffAdmin" style="border-top:1px solid var(--bd);padding-top:14px">
-    <label>Thêm nhân viên (chỉ xem được màn hình Bán hàng, không xem được Doanh thu & Cài đặt)</label>
-    <div class="row"><input id="stfEmail" type="email" placeholder="Email của nhân viên (vd: nhanvien@gmail.com)"><button class="btn" style="flex:0 0 auto" onclick="addStaff()">+ Thêm nhân viên</button></div>
-    <p class="mut" style="font-size:12.5px;margin:8px 0 10px">Sau khi thêm, nhân viên tự bấm <b>Tạo tài khoản</b> bằng đúng email đó để đăng nhập vào sân.</p>
-    <table><thead><tr><th>Email</th><th>Quyền</th><th></th></tr></thead><tbody id="stfList"></tbody></table>
+    <label>Thêm email dùng chung (tùy chọn — hoặc cứ đăng nhập chung 1 tài khoản trên mọi máy)</label>
+    <div class="row"><input id="stfEmail" type="email" placeholder="Email dùng chung thêm (vd: may2@gmail.com)"><button class="btn" style="flex:0 0 auto" onclick="addStaff()">+ Thêm email</button></div>
+    <p class="mut" style="font-size:12.5px;margin:8px 0 10px">Mọi tài khoản trong danh sách đều dùng chung toàn bộ chức năng và dữ liệu của sân.</p>
+    <table><thead><tr><th>Email</th><th>Trạng thái</th><th></th></tr></thead><tbody id="stfList"></tbody></table>
    </div>
   </div>
   <div class="card" style="margin-top:18px"><h3>🗄 Dữ liệu</h3>
@@ -439,7 +439,7 @@ function updateSideFoot(){
  let h='';
  if(cloudMode&&cloudUser){
   h+='<div style="color:#4ade80;font-weight:600">● Đồng bộ Online</div>'+
-   '<div style="font-size:11.5px;color:#cbd5e1;margin:3px 0 6px;word-break:break-all">'+esc(cloudUser.email)+' ('+(cloudRole=='owner'?'Chủ sân':'Nhân viên')+')</div>'+
+   '<div style="font-size:11.5px;color:#cbd5e1;margin:3px 0 6px;word-break:break-all">'+esc(cloudUser.email)+'</div>'+
    '<button class="btn sec sm" style="width:100%;background:#1e293b;color:#cbd5e1;border-color:#334155" onclick="cloudLogout()">🚪 Đăng xuất</button>';
  }else if(appMode){
   h+='<div style="color:#4ade80;font-weight:600;margin-bottom:4px">● Máy chủ nội bộ</div>';
@@ -453,22 +453,20 @@ function updateSideFoot(){
  $('sideFoot').innerHTML=h;
 }
 function applyRole(){
- const isStaff=cloudMode&&cloudRole!='owner';
- document.querySelectorAll('aside a').forEach(a=>{a.style.display=(isStaff&&a.dataset.p!='pos')?'none':''});
- $('tTodayChip').style.display=isStaff?'none':'';
- if(isStaff)go('pos');
+ document.querySelectorAll('aside a').forEach(a=>{a.style.display=''});
+ $('tTodayChip').style.display='';
  $('cloudCard').style.display=cloudMode?'':'none';
  $('btnCloudLogin').style.display=(!cloudMode&&sb)?'':'none';
  if(cloudMode&&cloudUser){
   $('btnUser').style.display='';
-  $('btnUser').textContent=(cloudRole=='owner'?'👑 ':'👤 ')+cloudUser.email.split('@')[0];
+  $('btnUser').textContent='👤 '+cloudUser.email.split('@')[0];
   $('accEmail').textContent=cloudUser.email;
-  $('accRole').textContent=cloudRole=='owner'?'Chủ sân':'Nhân viên';
+  $('accRole').textContent='Dùng chung toàn quyền';
   $('staffAdmin').style.display=cloudRole=='owner'?'':'none';
  }else{$('btnUser').style.display='none'}
  updateSideFoot();
 }
-function userMenu(){if(cloudRole=='owner')go('set');else if(confirm('Đăng xuất tài khoản '+cloudUser.email+'?'))cloudLogout()}
+function userMenu(){go('set')}
 function setAuthTab(t){
  authTab=t;
  $('auTabIn').classList.toggle('on',t=='in');$('auTabUp').classList.toggle('on',t=='up');
@@ -554,14 +552,14 @@ async function renderMembers(){
  if(!cloudMode||!sb||!cloudVenueId||cloudRole!='owner')return;
  const {data,error}=await sb.from('venue_members').select('email,role').eq('venue_id',cloudVenueId).order('role');
  if(error||!data)return;
- $('stfList').innerHTML=data.map(m=>`<tr><td><b>${esc(m.email)}</b></td><td><span class="badge ${m.role=='owner'?'b-free':'b-cash'}">${m.role=='owner'?'Chủ sân':'Nhân viên'}</span></td><td class="r">${m.role=='owner'?'':`<button class="btn sec sm" onclick="removeStaff('${esc(m.email).replace(/'/g,"\\'")}')">🗑 Xóa</button>`}</td></tr>`).join('');
+ $('stfList').innerHTML=data.map(m=>`<tr><td><b>${esc(m.email)}</b></td><td><span class="badge b-free">${m.role=='owner'?'Tài khoản chính':'Dùng chung'}</span></td><td class="r">${m.role=='owner'?'':`<button class="btn sec sm" onclick="removeStaff('${esc(m.email).replace(/'/g,"\\'")}')">🗑 Xóa</button>`}</td></tr>`).join('');
 }
 async function addStaff(){
  const em=$('stfEmail').value.trim().toLowerCase();
- if(!em||!em.includes('@'))return toast('Nhập đúng địa chỉ email nhân viên',1);
+ if(!em||!em.includes('@'))return toast('Nhập đúng địa chỉ email',1);
  const {error}=await sb.from('venue_members').insert({venue_id:cloudVenueId,email:em,role:'staff'});
  if(error)return toast(error.message.includes('duplicate')?'Email này đã có trong danh sách':error.message,1);
- $('stfEmail').value='';toast('✔ Đã thêm nhân viên '+em);renderMembers();
+ $('stfEmail').value='';toast('✔ Đã thêm '+em);renderMembers();
 }
 async function removeStaff(em){
  if(!confirm('Xóa quyền truy cập của '+em+'?'))return;
@@ -693,7 +691,7 @@ const qrInfo=s=>norm(s).toUpperCase().replace(/[^A-Z0-9 ]/g,'').replace(/\s+/g,'
 /* ---------- Điều hướng ---------- */
 const titles={pos:'Bán hàng',report:'Doanh thu',pitch:'Sân & Giá',prod:'Sản phẩm',set:'Cài đặt'};
 document.querySelectorAll('aside a').forEach(a=>a.onclick=()=>go(a.dataset.p));
-function go(p){if(!titles[p])p='pos';if(cloudMode&&cloudRole!='owner')p='pos';document.querySelectorAll('aside a').forEach(a=>a.classList.toggle('on',a.dataset.p==p));
+function go(p){if(!titles[p])p='pos';document.querySelectorAll('aside a').forEach(a=>a.classList.toggle('on',a.dataset.p==p));
  document.querySelectorAll('.page').forEach(x=>x.classList.toggle('on',x.id=='p-'+p));$('title').textContent=titles[p];
  history.replaceState(null,'','#'+p);if(p=='set')fillSet();render()}
 function render(){renderTop();renderPos();renderReport();renderPitches();renderProdList()}
